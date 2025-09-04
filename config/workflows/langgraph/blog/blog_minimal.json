@@ -1,0 +1,168 @@
+{
+  "name": "blog_minimal",
+  "description": "Minimal blog workflow - v2 agents with brain method and langgraph port nodes",
+  "version": "2.0",
+  "config": {
+    "max_iterations": 1,
+    "artifact_storage": {
+      "enabled": true,
+      "threshold_bytes": 1000,
+      "storage_type": "file"
+    },
+    "max_state_size": 50000,
+    "merge_policies": "blog"
+  },
+  "default_inputs": {
+    "user_preferences": {
+      "business_focus": "M&A, automation, go-to-market consulting",
+      "writing_style": "professional but accessible",
+      "target_audience": "business leaders and consultants"
+    },
+    "previous_topics": [
+      "AI in M&A Due Diligence",
+      "Automation and Go-to-Market Strategies"
+    ]
+  },
+  "nodes": [
+    {
+      "name": "ideagenerator_v2",
+      "node_type": "langgraph_port",
+      "agent": {
+        "name": "ideagenerator_v2"
+      },
+      "config": {
+        "provider": "openai",
+        "model": "gpt-4o-mini",
+        "temperature": 0.7,
+        "field_mapping": {
+          "blog_ideas": "ideagenerator_v2_artifacts.blog_ideas",
+          "next_steps": "ideagenerator_v2_artifacts.next_steps"
+        }
+      },
+      "inputs": ["user_preferences", "previous_topics"],
+      "outputs": ["blog_ideas", "next_steps"],
+      "effects": [
+        {
+          "to": "idea_notifier",
+          "payload": {
+            "channel_type": "slack",
+            "channel": "#blog-maker",
+            "message": "📝 IDEA GENERATOR COMPLETED - Blog ideas generated! Ideas: {{blog_ideas}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "idea_notifier",
+      "node_type": "task",
+      "task": "notification_tool",
+      "config": {
+        "operation": "send_message",
+        "channel_type": "slack"
+      },
+      "inputs": [],
+      "outputs": ["scratch", "message_sent", "channel_type", "details", "recipient", "message", "slack_response"]
+    },
+    {
+      "name": "blogoutlinegenerator_v2",
+      "node_type": "langgraph_port",
+      "agent": {
+        "name": "blogoutlinegenerator_v2"
+      },
+      "config": {
+        "provider": "openai",
+        "model": "gpt-4o-mini",
+        "field_mapping": {
+          "blog_outline": "blogoutlinegenerator_v2_artifacts.blog_outline",
+          "next_stage": "blogoutlinegenerator_v2_artifacts.next_stage"
+        }
+      },
+      "inputs": ["blog_ideas", "user_preferences"],
+      "outputs": ["blog_outline", "next_stage"],
+      "effects": [
+        {
+          "to": "outline_notifier",
+          "payload": {
+            "channel_type": "slack",
+            "channel": "#blog-maker",
+            "message": "📋 OUTLINE CREATOR COMPLETED - Blog outline created! Outline: {{blog_outline}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "outline_notifier",
+      "node_type": "task",
+      "task": "notification_tool",
+      "config": {
+        "operation": "send_message",
+        "channel_type": "slack"
+      },
+      "inputs": [],
+      "outputs": ["scratch", "message_sent", "channel_type", "details", "recipient", "message", "slack_response"]
+    },
+    {
+      "name": "linkedinblogdraftagent_v2",
+      "node_type": "langgraph_port",
+      "agent": {
+        "name": "linkedinblogdraftagent_v2"
+      },
+      "config": {
+        "provider": "openai",
+        "model": "gpt-4o-mini",
+        "field_mapping": {
+          "blog_draft": "linkedinblogdraftagent_v2_artifacts.blog_draft",
+          "next_steps": "linkedinblogdraftagent_v2_artifacts.next_stage"
+        }
+      },
+      "inputs": ["blog_outline", "user_preferences"],
+      "outputs": ["blog_draft", "next_stage"],
+      "effects": [
+        {
+          "to": "draft_notifier",
+          "payload": {
+            "channel_type": "slack",
+            "channel": "#blog-maker",
+            "message": "📄 DRAFT CREATOR COMPLETED - Blog draft created! Draft: {{blog_draft}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "draft_notifier",
+      "node_type": "task",
+      "task": "notification_tool",
+      "config": {
+        "operation": "send_message",
+        "channel_type": "slack"
+      },
+      "inputs": [],
+      "outputs": ["scratch", "message_sent", "channel_type", "details", "recipient", "message", "slack_response"]
+    }
+  ],
+  "edges": [
+    {
+      "from_node": "ideagenerator_v2",
+      "to_node": "blogoutlinegenerator_v2"
+    },
+    {
+      "from_node": "blogoutlinegenerator_v2",
+      "to_node": "linkedinblogdraftagent_v2"
+    }
+  ],
+  "agents": {
+    "ideagenerator_v2": {
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "temperature": 0.7
+    },
+    "blogoutlinegenerator_v2": {
+      "provider": "openai",
+      "model": "gpt-4o-mini"
+    },
+    "linkedinblogdraftagent_v2": {
+      "provider": "openai",
+      "model": "gpt-4o-mini"
+    }
+  }
+} 

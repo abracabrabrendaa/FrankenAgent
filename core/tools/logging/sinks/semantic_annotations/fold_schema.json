@@ -1,0 +1,57 @@
+{
+  "framework_configs": {
+    "autogen": "autogen_framework.json",
+    "langgraph": "langgraph_framework.json"
+  },
+  "events": {
+    "collaboration_start": {
+      "x-role": "start",
+      "properties": {
+        "session_id": { "type": "string", "x-session-id": true },
+        "framework":  { "type": "string", "x-aggregate": "passthrough" },
+        "meta":       { "type": "object", "x-aggregate": "passthrough" }
+      }
+    },
+    "collaboration_completion": {
+      "x-role": "end",
+      "properties": { "session_id": { "type": "string", "x-session-id": true } }
+    },
+    "llm_response": {
+      "x-role": "llm",
+      "properties": {
+        "session_id":        { "type": "string", "x-session-id": true },
+        "agent_name":        { "type": "string", "x-aggregate": "set", "x-rename": "agents" },
+        "tokens_prompt":     { "type": "integer", "x-aggregate": "sum" },
+        "tokens_completion": { "type": "integer", "x-aggregate": "sum" },
+        "cost_estimate":     { "type": "number",  "x-aggregate": "sum" }
+      }
+    },
+    "agent_selected": {
+      "x-role": "agent",
+      "properties": {
+        "session_id": { "type": "string", "x-session-id": true },
+        "agent_name": { "type": "string", "x-aggregate": "set", "x-rename": "agents" },
+        "turn":       { "type": "integer", "x-aggregate": "max" }
+      }
+    },
+    "workflow_start": {
+      "x-role": "start",
+      "properties": {
+        "workflow_id": { "type": "string", "x-session-id": true },
+        "framework":   { "type": "string", "x-aggregate": "passthrough" },
+        "meta":        { "type": "object", "x-aggregate": "passthrough" }
+      }
+    },
+    "workflow_end": {
+      "x-role": "end",
+      "properties": { "workflow_id": { "type": "string", "x-session-id": true } }
+    },
+    "error": {
+      "x-role": "error",
+      "properties": {
+        "session_id": { "type": "string", "x-session-id": true },
+        "error":      { "type": "string", "x-aggregate": "passthrough" }
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+# Slack Channel Configuration
+# This file configures bot mappings and channel settings
+
+# Bot configurations
+bots:
+  daily_news_bot:
+    name: "Daily News Bot"
+    agent: "rss_agent"  # Agent to route messages to
+    app_token_env: "SLACK_TOKEN"  # Environment variable for app token
+    socket_token_env: "SLACK_SOCKET_TOKEN"  # Environment variable for socket token
+    socket_mode: false  # Whether to use socket mode
+    channels: ["#daily-news", "daily-news"]
+    
+  blog_maker_bot:
+    name: "Blog Maker Bot"
+    agent: "blog_agent"  # Agent to route messages to
+    app_token_env: "slack_blog_token"  # Environment variable for app token
+    socket_token_env: "slack_blog_socket_token"  # Environment variable for socket token
+    socket_mode: false  # Whether to use socket mode
+    channels: ["#blog-maker", "blog-maker"]
+
+# Channel configurations
+channels:
+  daily_news:
+    name: "#daily-news"
+    description: "Daily news and RSS feed summaries"
+    token_env: "SLACK_TOKEN"
+    bot: "daily_news_bot"
+    
+  blog_maker:
+    name: "#blog-maker"
+    description: "Blog drafting and content creation"
+    token_env: "slack_blog_token"
+    bot: "blog_maker_bot"
+
+# Default settings
+defaults:
+  socket_mode: false
+  message_timeout: 30  # seconds
+  retry_attempts: 3

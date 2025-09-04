@@ -1,0 +1,19 @@
+{
+  "name": "test_workflow",
+  "description": "Minimal test workflow for HITL controller testing",
+  "version": "1.0",
+  "engine": "langgraph",
+  "nodes": [
+    {
+      "name": "test_node",
+      "node_type": "hitl_v2",
+      "inputs": ["goal"],
+      "outputs": ["user_decision"],
+      "config": {
+        "prompt": "Test HITL node",
+        "menu_config": {"options": ["APPROVE", "REFINE", "EXIT"]},
+        "context_map": {"goal": "goal"}
+      }
+    }
+  ]
+}

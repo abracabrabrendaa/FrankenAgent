@@ -1,0 +1,38 @@
+{
+  "project_root": "C:\\mvp",
+  "venv_path": "venv\\Scripts\\activate.bat",
+  "task_prefix": "Workflow_",
+  "batch_template": "run_workflow_{workflow_name}.bat",
+  "workflows": {
+    "rss_final": {
+      "enabled": true,
+      "schedule": {
+        "days": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
+        "time": "09:00",
+        "timezone": "EST"
+      },
+      "runner_script": "core\\workflows\\news\\rss_final_test_runner.py",
+      "description": "RSS workflow with scheduling"
+    },
+    "blog_drafting_workflow": {
+      "enabled": true,
+      "schedule": {
+        "days": ["tuesday"],
+        "time": "11:00",
+        "timezone": "EST"
+      },
+      "runner_script": "core\\workflows\\blog\\blog_test_runner.py",
+      "description": "Weekly blog drafting workflow"
+    },
+    "example_workflow": {
+      "enabled": false,
+      "schedule": {
+        "days": ["tuesday", "thursday"],
+        "time": "10:00",
+        "timezone": "EST"
+      },
+      "runner_script": "core\\workflows\\example\\example_runner.py",
+      "description": "Example workflow for demonstration"
+    }
+  }
+} 

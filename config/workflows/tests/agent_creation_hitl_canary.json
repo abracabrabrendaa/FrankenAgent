@@ -1,0 +1,269 @@
+{
+  "name": "agent_creation_hitl_canary",
+  "description": "MASTER_FLOW with HITL Canary Test - QA-Stage Human Review with Looping",
+  "version": 1,
+  "engine": "langgraph",
+  "default_inputs": {
+    "iteration_count": 0
+  },
+  "max_iterations": 5,
+  "goal_preservation": {
+    "enabled": true,
+    "track_history": true,
+    "preserve_original": true
+  },
+  "hitl": {
+    "enabled": true
+  },
+  "streaming": {
+    "enabled": true,
+    "provider": "openai",
+    "model": "gpt-4o-mini",
+    "temperature": 0.7,
+    "max_tokens": 4096,
+    "timeout_per_turn": 60,
+    "backpressure_limit": 1024,
+    "enable_usage_tracking": true
+  },
+  "nodes": [
+    {
+      "name": "designer",
+      "node_type": "langgraph_port",
+      "agent": {
+        "name": "designer_agent_v2"
+      },
+      "config": {
+        "provider": "openai",
+        "model": "gpt-4o-mini",
+        "temperature": 0.7,
+        "max_tokens": 4096,
+        "streaming": true,
+        "field_mapping": {
+          "agent_spec": "designeragent_v2_output",
+          "metadata": "designeragent_v2_metadata"
+        }
+      },
+      "inputs": ["goal", "workflow_context", "user_request", "iteration_count", "refinement_notes", "menu_options"],
+      "outputs": ["agent_spec", "goal", "iteration_count", "iteration_log", "designeragent_v2_metadata", "menu_options"]
+    },
+    {
+      "name": "coder",
+      "node_type": "langgraph_port",
+      "agent": {
+        "name": "coder_agent_v2"
+      },
+      "config": {
+        "provider": "openai",
+        "model": "gpt-4o-mini",
+        "temperature": 0.1,
+        "max_tokens": 2048,
+        "streaming": true,
+        "field_mapping": {
+          "code": "coderagent_v2_output",
+          "metadata": "coderagent_v2_metadata"
+        }
+      },
+      "inputs": ["agent_spec", "goal", "user_request", "menu_options"],
+      "outputs": [
+        "code",
+        "metadata",
+        "goal",
+        "iteration_count",
+        "coderagent_v2_metadata",
+        "user_decision",
+        "refinement_notes",
+        "menu_options"
+      ]
+    },
+    {
+      "name": "hitl_canary",
+      "node_type": "hitl_canary",
+      "hitl": {
+        "enabled": true,
+        "blocking": true,
+        "auto_increment_iteration": false
+      },
+      "config": {
+        "prompt": "HITL Canary: approve to continue to QA",
+        "menu_config": {
+          "options": ["APPROVE", "EXIT"],
+          "descriptions": {
+            "APPROVE": "Continue to QA",
+            "EXIT": "Stop workflow"
+          }
+        }
+      },
+      "inputs": ["code", "metadata", "goal", "iteration_count", "coderagent_v2_metadata", "menu_options"],
+      "outputs": ["code", "metadata", "goal", "iteration_count", "coderagent_v2_metadata", "menu_options"]
+    },
+    {
+      "name": "qa",
+      "node_type": "langgraph_port",
+      "agent": {
+        "name": "qa_agent_v2"
+      },
+      "config": {
+        "provider": "openai",
+        "model": "gpt-4o-mini",
+        "temperature": 0.7,
+        "max_tokens": 4096,
+        "streaming": true,
+        "field_mapping": {
+          "verdict": "qa_agent_v2_metadata.qa_verdict",
+          "reason": "qa_agent_v2_metadata.qa_reason",
+          "issues": "qa_agent_v2_metadata.qa_issues",
+          "suggestions": "qa_agent_v2_metadata.qa_suggestions",
+          "agent_feedback": "qa_agent_v2_metadata",
+          "qa_metadata": "qa_agent_v2_metadata",
+          "qa_agent_v2_output": "qa_agent_v2_output",
+          "qa_agent_v2_metadata": "qa_agent_v2_metadata",
+          "qa_agent_v2_artifacts": "qa_agent_v2_artifacts"
+        }
+      },
+      "inputs": ["agent_spec", "code", "goal", "workflow_context", "user_request", "menu_options"],
+      "outputs": ["verdict", "reason", "issues", "suggestions", "agent_feedback", "qa_metadata", "qa_agent_v2_output", "qa_agent_v2_metadata", "qa_agent_v2_artifacts"]
+    },
+    {
+      "name": "qa_hitl",
+      "node_type": "hitl_v2",
+      "hitl": {
+        "enabled": true,
+        "blocking": true,
+        "auto_increment_iteration": false
+      },
+      "config": {
+        "prompt": "QA: proceed or exit?",
+        "menu_config": {
+          "options": ["APPROVE", "EXIT"],
+          "descriptions": {
+            "APPROVE": "Finalize",
+            "EXIT": "Stop"
+          }
+        }
+      },
+      "inputs": ["verdict", "reason", "issues", "suggestions", "qa_agent_v2_metadata", "iteration_count", "menu_options"],
+      "outputs": ["user_decision", "refinement_notes", "menu_options"]
+    },
+    {
+      "name": "bump_iteration",
+      "node_type": "task",
+      "task": "bump_iteration_tool",
+      "config": {
+        "operation": "bump"
+      },
+      "inputs": ["iteration_count", "refinement_notes", "menu_options"],
+      "outputs": ["iteration_count", "refinement_notes", "menu_options"]
+    },
+    {
+      "name": "seal_hitl",
+      "node_type": "task",
+      "task": "seal_hitl_tool",
+      "config": {
+        "fields": ["user_decision", "hitl_response", "_hitl_seen", "_hitl_completed"]
+      },
+      "inputs": ["user_decision", "hitl_response", "_hitl_seen", "_hitl_completed", "menu_options"],
+      "outputs": ["user_decision", "hitl_response", "_hitl_seen", "_hitl_completed", "menu_options"]
+    },
+    {
+      "name": "create_agent_file",
+      "node_type": "task",
+      "task": "agent_registration_tool",
+      "config": {
+        "operation": "register_agent"
+      },
+      "inputs": ["code", "metadata", "verdict", "menu_options"],
+      "outputs": ["file_path", "registration_status", "agent_name", "version"]
+    },
+    {
+      "name": "finalize",
+      "node_type": "finalize",
+      "config": {
+        "output_fields": [
+          "agent_spec",
+          "code",
+          "metadata",
+          "verdict",
+          "reason",
+          "issues",
+          "suggestions",
+          "agent_feedback",
+          "qa_metadata",
+          "qa_agent_v2_output",
+          "qa_agent_v2_metadata",
+          "qa_agent_v2_artifacts",
+          "file_path",
+          "registration_status",
+          "agent_name",
+          "version",
+          "iteration_count",
+          "iteration_log",
+          "designeragent_v2_metadata",
+          "coderagent_v2_metadata",
+          "user_decision",
+          "refinement_notes",
+          "menu_options"
+        ]
+      },
+      "inputs": [
+        "agent_spec",
+        "code",
+        "metadata",
+        "verdict",
+        "reason",
+        "issues",
+        "suggestions",
+        "agent_feedback",
+        "qa_metadata",
+        "qa_agent_v2_output",
+        "qa_agent_v2_metadata",
+        "qa_agent_v2_artifacts",
+        "file_path",
+        "registration_status",
+        "agent_name",
+        "version",
+        "iteration_count",
+        "iteration_log",
+        "designeragent_v2_metadata",
+        "coderagent_v2_metadata",
+        "user_decision",
+        "refinement_notes",
+        "menu_options"
+      ],
+      "outputs": ["final_result"]
+    }
+  ],
+  "edges": [
+    {
+      "from_node": "designer",
+      "to_node": "coder"
+    },
+    {
+      "from_node": "coder",
+      "to_node": "hitl_canary"
+    },
+    {
+      "from_node": "hitl_canary",
+      "to_node": "qa"
+    },
+    {
+      "from_node": "qa",
+      "to_node": "qa_hitl"
+    },
+    {
+      "from_node": "qa_hitl",
+      "to_node": "bump_iteration"
+    },
+    {
+      "from_node": "bump_iteration",
+      "to_node": "seal_hitl"
+    },
+    {
+      "from_node": "seal_hitl",
+      "to_node": "create_agent_file"
+    },
+    {
+      "from_node": "create_agent_file",
+      "to_node": "finalize"
+    }
+  ]
+}

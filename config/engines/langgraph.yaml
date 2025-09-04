@@ -1,0 +1,98 @@
+name: "LangGraph"
+description: "Node-based workflow engine with conditional routing"
+version: "1.0"
+
+# ID requirements managed by ID Manager
+# No hardcoded ID rules here
+
+# Field validation rules
+field_rules:
+  required_fields:
+    - field: "nodes"
+      type: "list"
+      min_length: 1
+      description: "Workflow nodes (agents, tools, routers)"
+      
+  forbidden_fields:
+    - field: "pattern"
+      reason: "LangGraph uses nodes/edges instead of patterns"
+      
+  optional_fields:
+    - field: "edges"
+      type: "list"
+      description: "Connections between nodes"
+      
+    - field: "node-plugins"
+      type: "list"
+      description: "Node-level plugin configurations"
+      
+    - field: "max_iterations"
+      type: "integer"
+      default: 5
+      min_value: 1
+      max_value: 100
+      
+    - field: "description"
+      type: "string"
+      description: "Human-readable workflow description"
+      
+    - field: "version"
+      type: "integer"
+      default: 1
+      description: "Schema version"
+      
+    - field: "refinement"
+      type: "dict"
+      description: "Refinement loop configuration"
+      
+    - field: "tools"
+      type: "dict"
+      description: "Workflow-level tool configuration"
+      
+    # removed hitl_defaults: enablement handled by wrapper with simple rules
+      
+    - field: "hitl"
+      type: "dict"
+      description: "Workflow-level HITL configuration"
+      
+    - field: "router"
+      type: "dict"
+      description: "Workflow-level router configuration"
+      
+    - field: "finalize"
+      type: "dict"
+      description: "Workflow-level finalize configuration"
+
+# Validation rules
+validation:
+  - rule: "graph_connectivity"
+    description: "All nodes must be reachable from start"
+    severity: "error"
+    
+  - rule: "node_types"
+    description: "Nodes must have valid types (agent, tool, router, hitl)"
+    severity: "error"
+    
+  - rule: "agent_references"
+    description: "Referenced agents must exist in global registry"
+    severity: "warning"
+    
+  - rule: "edge_validation"
+    description: "Edges must reference valid node names"
+    severity: "error"
+
+# Execution configuration
+execution:
+  runner_class: "LGWorkflowRunner"
+  supports_streaming: true
+  supports_hitl: true
+  supports_resume: true
+  checkpoint_strategy: "sqlite"
+  plugin_naming: "node-plugins"
+  node_types: ["agent", "tool", "router", "hitl"]
+
+# Port configuration - completely configuration-driven
+port:
+  type: "langgraph"
+  class_name: "LangGraphPort"
+  config: {}  # No special configuration needed

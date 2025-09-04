@@ -1,0 +1,40 @@
+rules:
+  - when:
+      node: "summarize_articles"
+      expr: "summary_md and len(summary_md) > 0"
+    effects:
+      - to: "send_slack_notification"
+        payload:
+          channel_type: "slack"
+          channel: "#daily-news"
+          message: "📰 RSS Summary for {{current_cluster_name}}:\n\n{{summary_md}}"
+  
+  - when:
+      node: "summarize_articles"
+      expr: "not summary_md or len(summary_md) == 0"
+    effects:
+      - to: "send_slack_notification"
+        payload:
+          channel_type: "slack"
+          channel: "#alerts"
+          message: "⚠️ No summary generated for {{current_cluster_name}}"
+  
+  - when:
+      node: "parse_and_score_rss"
+      expr: "tagged_count > 0"
+    effects:
+      - to: "send_slack_notification"
+        payload:
+          channel_type: "slack"
+          channel: "#rss-processing"
+          message: "📊 RSS Processing: {{tagged_count}} articles tagged for {{current_cluster_name}}"
+  
+  - when:
+      node: "filter_articles_by_cluster"
+      expr: "len(filtered_article_ids) > 0"
+    effects:
+      - to: "send_slack_notification"
+        payload:
+          channel_type: "slack"
+          channel: "#rss-filtering"
+          message: "🔍 Filtered {{len(filtered_article_ids)}} articles for {{current_cluster_name}}"

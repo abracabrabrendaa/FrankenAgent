@@ -1,0 +1,86 @@
+{
+  "name": "streaming_example",
+  "version": 1,
+  "engine": "langgraph",
+  "description": "Example workflow demonstrating LangGraph streaming bridge",
+  "hitl_default": false,
+  "langgraph": {
+    "db_path": "workflows/streaming_example.db",
+    "streaming": {
+      "enabled": true,
+      "agent_name_mapping": {
+        "planner_node": "planner",
+        "coder_node": "coder",
+        "reviewer_node": "reviewer"
+      }
+    },
+    "nodes": [
+      {
+        "name": "planner_node",
+        "agent": {
+          "name": "planner",
+          "type": "assistant",
+          "model": "gpt-4o-mini",
+          "streaming": true
+        },
+        "node_type": "agent",
+        "inputs": ["user_request"],
+        "outputs": ["plan"]
+      },
+      {
+        "name": "coder_node",
+        "agent": {
+          "name": "coder",
+          "type": "assistant",
+          "model": "gpt-4o-mini",
+          "streaming": true
+        },
+        "node_type": "agent",
+        "inputs": ["plan"],
+        "outputs": ["code"]
+      },
+      {
+        "name": "reviewer_node",
+        "agent": {
+          "name": "reviewer",
+          "type": "assistant",
+          "model": "gpt-4o-mini",
+          "streaming": true
+        },
+        "node_type": "agent",
+        "inputs": ["code"],
+        "outputs": ["review"]
+      }
+    ],
+    "edges": [
+      {
+        "from": "planner_node",
+        "to": "coder_node"
+      },
+      {
+        "from": "coder_node",
+        "to": "reviewer_node"
+      }
+    ]
+  },
+  "agents": {
+    "planner": {
+      "name": "Planner",
+      "description": "Creates development plans",
+      "model": "gpt-4o-mini",
+      "streaming": true
+    },
+    "coder": {
+      "name": "Coder",
+      "description": "Implements code based on plans",
+      "model": "gpt-4o-mini",
+      "streaming": true
+    },
+    "reviewer": {
+      "name": "Reviewer",
+      "description": "Reviews and improves code",
+      "model": "gpt-4o-mini",
+      "streaming": true
+    }
+  }
+}

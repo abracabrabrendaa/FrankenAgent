@@ -1,0 +1,32 @@
+{
+  "eventbrite_searches": [
+    "AI conference Toronto",
+    "artificial intelligence meetup Toronto", 
+    "machine learning workshop Toronto",
+    "fintech startup event Toronto",
+    "innovation conference Toronto",
+    "tech startup networking Toronto",
+    "entrepreneur meetup Toronto",
+    "startup pitch event Toronto",
+    "digital transformation conference Toronto",
+    "blockchain event Toronto"
+  ],
+  "luma_searches": [
+    "AI workshop Toronto",
+    "startup networking Toronto",
+    "fintech meetup Toronto", 
+    "innovation event Toronto",
+    "tech conference Toronto",
+    "entrepreneur event Toronto",
+    "machine learning meetup Toronto",
+    "startup pitch Toronto",
+    "digital banking event Toronto",
+    "tech networking Toronto"
+  ],
+  "mars_searches": [
+    "startup fintech scaling events",
+    "AI innovation events",
+    "entrepreneur networking events",
+    "tech startup events"
+  ]
+} 

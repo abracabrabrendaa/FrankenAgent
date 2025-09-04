@@ -1,0 +1,89 @@
+{
+    "rss_feeds": [
+      {
+        "name": "arxiv_cs_lg",
+        "url": "http://export.arxiv.org/rss/cs.LG",
+        "enabled": true,
+        "priority": 1,
+        "description": "arXiv Computer Science - Machine Learning"
+      },
+      {
+        "name": "arxiv_stat_ml",
+        "url": "http://export.arxiv.org/rss/stat.ML",
+        "enabled": true,
+        "priority": 1,
+        "description": "arXiv Statistics - Machine Learning"
+      },
+      {
+        "name": "arxiv_cs_ai",
+        "url": "http://export.arxiv.org/rss/cs.AI",
+        "enabled": true,
+        "priority": 1,
+        "description": "arXiv Computer Science - Artificial Intelligence"
+      },
+      {
+        "name": "nature_news",
+        "url": "https://www.nature.com/nature.rss",
+        "enabled": true,
+        "priority": 0,
+        "description": "Nature - Scientific Research News"
+      },
+      {
+        "name": "science_magazine",
+        "url": "https://www.science.org/rss/news_current.xml",
+        "enabled": true,
+        "priority": 0,
+        "description": "Science Magazine - Scientific Research News"
+      },
+      {
+        "name": "quantamagazine",
+        "url": "https://www.quantamagazine.org/feed/",
+        "enabled": true,
+        "priority": 0,
+        "description": "Quanta Magazine - Science and Math News"
+      },
+      {
+        "name": "ieee_spectrum",
+        "url": "https://spectrum.ieee.org/rss",
+        "enabled": true,
+        "priority": 0,
+        "description": "IEEE Spectrum - Technology and Engineering News"
+      },
+      {
+        "name": "mit_tech_review",
+        "url": "https://www.technologyreview.com/feed",
+        "enabled": true,
+        "priority": 1,
+        "description": "MIT Technology Review - High-quality tech analysis"
+      },
+      {
+        "name": "ai_news",
+        "url": "https://artificialintelligence-news.com/feed/",
+        "enabled": true,
+        "priority": 1,
+        "description": "AI News - Artificial Intelligence News"
+      }
+    ],
+    "parser_config": {
+      "timeout": 30,
+      "max_retries": 3,
+      "user_agent": "RSS-Workflow-Parser/1.0",
+      "max_articles_per_feed": 50,
+      "cache_duration": 3600,
+      "concurrent_requests": 5,
+      "retry_delay": 5
+    },
+    "filtering": {
+      "enabled": true,
+      "min_title_length": 10,
+      "exclude_keywords": ["sponsored", "advertisement", "promoted", "credit card", "cash back", "apply now", "limited time", "special offer"],
+      "include_keywords": [],
+      "date_range_hours": 24
+    },
+    "output": {
+      "format": "json",
+      "include_metadata": true,
+      "include_raw_content": false,
+      "compress_output": false
+    }
+  }

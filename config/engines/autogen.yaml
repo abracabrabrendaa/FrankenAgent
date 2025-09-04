@@ -1,0 +1,111 @@
+name: "AutoGen"
+description: "Collaboration-based workflow engine with agent patterns"
+version: "1.0"
+
+# ID requirements managed by ID Manager
+# No hardcoded ID rules here
+
+# Field validation rules
+field_rules:
+  required_fields:
+    - field: "pattern"
+      type: "string"
+      allowed_values: ["round_robin", "hierarchical", "parallel", "sequential"]
+      description: "Collaboration pattern for agents"
+      
+    - field: "agents"
+      type: "dict"
+      min_keys: 1
+      description: "Agent configurations"
+      
+  forbidden_fields:
+    - field: "nodes"
+      reason: "AutoGen uses patterns instead of nodes/edges"
+      
+    - field: "edges"
+      reason: "AutoGen uses patterns instead of nodes/edges"
+      
+    - field: "node-plugins"
+      reason: "AutoGen uses workflow-level plugins, not node-level"
+
+  optional_fields:
+    - field: "max_iterations"
+      type: "integer"
+      default: 5
+      min_value: 1
+      max_value: 100
+      description: "Maximum conversation iterations"
+      
+    - field: "description"
+      type: "string"
+      description: "Human-readable workflow description"
+      
+    - field: "version"
+      type: "integer"
+      default: 1
+      description: "Schema version"
+      
+    - field: "refinement"
+      type: "dict"
+      description: "Refinement loop configuration"
+      
+    - field: "tools"
+      type: "dict"
+      description: "Workflow-level tool configuration"
+      
+    - field: "hitl_defaults"
+      type: "dict"
+      description: "Global HITL defaults"
+      
+    - field: "hitl"
+      type: "dict"
+      description: "Workflow-level HITL configuration"
+      
+    - field: "router"
+      type: "dict"
+      description: "Workflow-level router configuration"
+      
+    - field: "finalize"
+      type: "dict"
+      description: "Workflow-level finalize configuration"
+      
+    - field: "plugins"
+      type: "list"
+      description: "Workflow-level plugin configurations"
+
+# Validation rules
+validation:
+  - rule: "pattern_validity"
+    description: "Pattern must be in allowed patterns list"
+    severity: "error"
+    
+  - rule: "agent_configuration"
+    description: "All agents must have valid configurations"
+    severity: "error"
+    
+  - rule: "iteration_limits"
+    description: "max_iterations must be reasonable"
+    severity: "warning"
+    
+  - rule: "agent_references"
+    description: "Referenced agents must exist in global registry"
+    severity: "warning"
+
+# Execution configuration
+execution:
+  runner_class: "AutoGenRunner"
+  supports_streaming: true
+  supports_hitl: true
+  supports_resume: false
+  checkpoint_strategy: "memory"
+  plugin_naming: "plugins"
+  supported_patterns: ["round_robin", "hierarchical", "parallel", "sequential"]
+
+# Port configuration - completely configuration-driven
+port:
+  type: "autogen"
+  class_name: "AutoGenPort"
+  config:
+    mode_field: "mode"  # Which config field controls port mode
+    default_mode: "chat"
+    supported_modes: ["chat", "stream"]

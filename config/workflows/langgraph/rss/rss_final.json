@@ -1,0 +1,181 @@
+{
+  "name": "rss_final",
+  "description": "RSS workflow using modular tools: scheduler → fetch → clean → parse_and_score → filter → extract → summarize → slack",
+  "version": "2.0",
+  "default_inputs": {
+    "search_clusters": {
+      "clusters": {
+        "ai_tech": [
+          "artificial intelligence", "machine learning", "deep learning", "neural network", "neural networks",
+          "AI", "ML", "automation", "robotics", "computer vision", "natural language processing", "NLP",
+          "GPT", "transformer", "LLM", "large language model", "generative AI", "ChatGPT", "OpenAI",
+          "algorithm", "algorithms", "data science", "big data", "analytics", "predictive modeling",
+          "reinforcement learning", "supervised learning", "unsupervised learning", "clustering",
+          "classification", "regression", "feature engineering", "model training", "inference",
+          "tensorflow", "pytorch", "scikit-learn", "pandas", "numpy", "jupyter", "python",
+          "cloud computing", "AWS", "Azure", "Google Cloud", "distributed computing",
+          "edge computing", "IoT", "internet of things", "blockchain", "cryptocurrency",
+          "quantum computing", "quantum", "quantum machine learning", "quantum algorithms"
+        ]
+      }
+    },
+    "current_cluster_name": "ai_tech"
+  },
+  "config": {
+    "max_iterations": 1,
+    "artifact_storage": {
+      "enabled": true,
+      "threshold_bytes": 1000,
+      "storage_type": "file"
+    },
+    "max_state_size": 50000,
+    "merge_policies": "rss"
+  },
+
+  "nodes": [
+    {
+      "name": "check_schedule",
+      "node_type": "task",
+      "task": "workflow_scheduler_tool",
+      "inputs": [],
+      "outputs": ["status", "tasks"],
+      "config": {
+        "config_path": "config/scheduler_config.json",
+        "operation": "list_scheduled_tasks"
+      }
+    },
+    {
+      "name": "fetch_rss_feeds",
+      "node_type": "task",
+      "task": "rss_fetcher_tool",
+      "inputs": [],
+      "outputs": ["rss_entries"],
+      "config": {
+        "config_path": "core/workflows/news/rss_runner/rss_feeds.json",
+        "operation": "fetch_all",
+        "artifact_keys": ["rss_entries"]
+      }
+    },
+    {
+      "name": "clean_rss_entries",
+      "node_type": "task",
+      "task": "rss_cleaner_tool",
+      "inputs": ["rss_entries"],
+      "outputs": ["rss_entries", "cleaned_count", "original_count"],
+      "config": {
+        "operation": "clean_entries",
+        "artifact_keys": ["rss_entries"]
+      }
+    },
+    {
+      "name": "parse_and_score_rss",
+      "node_type": "task",
+      "task": "rss_parser_tool",
+      "inputs": ["rss_entries", "search_clusters"],
+      "outputs": ["tagged_articles", "total_entries", "tagged_count", "clusters_processed", "current_cluster_name", "filtered_entries", "total_relevant_articles", "rss_entries", "total_articles_processed", "feed_url", "relevance_log", "articles_per_cluster", "search_clusters"],
+      "config": {
+        "operation": "process_with_clusters",
+        "relevance_threshold": 6.0,
+        "max_articles_per_cluster": 30,
+        "max_total_articles": 5,
+        "resolve_inputs": ["rss_entries", "search_clusters"],
+        "artifact_keys": ["tagged_articles", "rss_entries", "relevance_log", "articles_per_cluster", "filtered_entries"]
+      }
+    },
+    {
+      "name": "filter_articles_by_cluster",
+      "node_type": "task",
+      "task": "filter_tool",
+      "inputs": ["tagged_articles", "current_cluster_name"],
+      "outputs": ["filtered_article_ids", "excluded_article_ids", "current_cluster_name", "filter_stats"],
+      "config": {
+        "operation": "filter_by_criteria",
+        "input_field": "tagged_articles",
+        "filter_field": "cluster_tags",
+        "filter_value": "current_cluster_name",
+        "filter_operator": "contains",
+        "output_field": "filtered_article_ids",
+        "excluded_field": "excluded_article_ids",
+        "value_source": "field_reference",
+        "extract_field": "article_id"
+      }
+    },
+    {
+      "name": "get_filtered_articles",
+      "node_type": "task",
+      "task": "filter_tool",
+      "inputs": ["tagged_articles", "filtered_article_ids", "filtered_entries", "current_cluster_name"],
+      "outputs": ["articles", "current_cluster_name", "requested_count", "retrieved_count"],
+      "config": {
+        "operation": "extract_by_ids",
+        "input_field": "tagged_articles",
+        "id_field": "article_id",
+        "id_list": "filtered_article_ids",
+        "output_field": "articles"
+      }
+    },
+    {
+      "name": "summarize_articles",
+      "node_type": "langgraph_port",
+      "agent": {
+        "name": "articleclustersummarizer_v2"
+      },
+      "inputs": ["articles", "current_cluster_name"],
+      "outputs": ["summary_md", "current_cluster_name", "articleclustersummarizer_v2_output", "articleclustersummarizer_v2_metadata", "articleclustersummarizer_v2_artifacts"],
+      "effects": [
+        {
+          "to": "send_slack_notification",
+          "payload": {
+            "channel_type": "slack",
+            "channel": "#daily-news",
+            "message": "📰 RSS Summary for {{current_cluster_name}}:\n\n{{summary_md}}"
+          }
+        }
+      ],
+      "config": {
+        "provider": "local",
+        "model": "llama3:8b",
+        "temperature": 0.4,
+        "max_tokens": 4096,
+        "artifact_keys": ["summary_md", "articleclustersummarizer_v2_output"]
+      }
+    },
+    {
+      "name": "send_slack_notification",
+      "node_type": "task",
+      "task": "notification_tool",
+      "inputs": ["message", "channel", "channel_type"],
+      "outputs": ["scratch", "message_sent", "channel_type", "details", "recipient", "message", "slack_response"],
+      "config": {
+        "operation": "send_message",
+        "channel_type": "slack"
+      }
+    },
+    {
+      "name": "finalize",
+      "node_type": "finalize",
+      "inputs": ["summary_md", "current_cluster_name"],
+      "outputs": ["final_summary", "cluster_name"],
+      "config": {
+        "operation": "complete_workflow"
+      }
+    }
+  ],
+  "edges": [
+    { "from_node": "check_schedule", "to_node": "fetch_rss_feeds" },
+    { "from_node": "fetch_rss_feeds", "to_node": "clean_rss_entries" },
+    { "from_node": "clean_rss_entries", "to_node": "parse_and_score_rss" },
+    { "from_node": "parse_and_score_rss", "to_node": "filter_articles_by_cluster" },
+    { "from_node": "filter_articles_by_cluster", "to_node": "get_filtered_articles" },
+    { "from_node": "get_filtered_articles", "to_node": "summarize_articles" },
+    { "from_node": "send_slack_notification", "to_node": "finalize" }
+  ],
+  "agents": {
+    "articleclustersummarizer_v2": {
+      "provider": "local",
+      "model": "llama3:8b",
+      "temperature": 0.4,
+      "max_tokens": 4096
+    }
+  }
+}

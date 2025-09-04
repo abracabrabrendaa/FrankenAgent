@@ -1,0 +1,74 @@
+{
+  "name": "test_effects_workflow",
+  "description": "Test workflow with effects to prove effects system works",
+  "version": "1.0",
+  "engine": "langgraph",
+  "default_inputs": {
+    "goal": "Test the effects system",
+    "current_cluster_name": "test_cluster",
+    "articles": [
+      {
+        "title": "Test Article 1",
+        "url": "https://example.com/article1",
+        "content": "This is a test article about AI and machine learning. It discusses the latest developments in artificial intelligence and how they are transforming various industries.",
+        "summary": "AI and machine learning are transforming industries"
+      },
+      {
+        "title": "Test Article 2", 
+        "url": "https://example.com/article2",
+        "content": "Another test article about automation and its impact on business processes. This article explores how companies are using automation to improve efficiency.",
+        "summary": "Automation is improving business efficiency"
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "name": "test_node",
+      "node_type": "langgraph_port",
+      "agent": {
+        "name": "articleclustersummarizer_v2"
+      },
+      "inputs": ["goal", "current_cluster_name", "articles"],
+      "outputs": ["result", "articleclustersummarizer_v2_metadata", "articleclustersummarizer_v2_output", "articleclustersummarizer_v2_artifacts"],
+      "effects": [
+        {
+          "to": "send_slack_notification",
+          "payload": {
+            "channel_type": "slack",
+            "channel": "#daily-news",
+            "message": "🗞 {{current_cluster_name}} ({{article_count}} articles)\n\nSummary: {{summary_md}}"
+          }
+        }
+      ],
+      "config": {
+        "provider": "local",
+        "model": "llama3:8b",
+        "temperature": 0.4,
+        "max_tokens": 4096
+      }
+    },
+    {
+      "name": "send_slack_notification",
+      "node_type": "task",
+      "task": "notification",
+      "config": {
+        "operation": "send_message",
+        "channel_type": "slack",
+        "channel": "#daily-news",
+        "message": "🧪 Test effects system! Result: {{result}} for goal: {{goal}}"
+      },
+      "inputs": [],
+      "outputs": ["scratch", "details", "status", "tool_path"],
+      "annotated_outputs": ["details", "status", "tool_path"]
+    }
+  ],
+  "edges": [],
+  "agents": {
+    "articleclustersummarizer_v2": {
+      "provider": "local",
+      "model": "llama3:8b",
+      "temperature": 0.4,
+      "max_tokens": 4096
+    }
+  }
+}

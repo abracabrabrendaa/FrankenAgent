@@ -1,0 +1,49 @@
+{
+  "name": "agent_creation_with_hitl_mock_v2",
+  "description": "V2 HITL demo using native LangGraph interrupt/resume",
+  "default_inputs": { "goal": "Create a simple agent that counts words in text" },
+  "max_iterations": 3,
+  "nodes": [
+    {"name": "designer", "agent": {"type": "master", "name": "designer_agent_v2"},
+      "config": {"provider": "mock", "model": "test-model", "temperature": 0.2, "max_tokens": 2048},
+      "inputs": ["goal"], "outputs": ["agent_spec", "goal"]},
+    {"name": "coder", "agent": {"type": "master", "name": "coder_agent_v2"},
+      "config": {"provider": "mock", "model": "test-model", "temperature": 0.2, "max_tokens": 2048},
+      "inputs": ["agent_spec", "goal"], "outputs": ["code", "metadata", "goal"]},
+    {"name": "qa", "agent": {"type": "master", "name": "qa_agent_v2"},
+      "config": {"provider": "mock", "model": "test-model", "temperature": 0.2, "max_tokens": 2048},
+      "inputs": ["agent_spec", "code", "goal"],
+      "outputs": ["verdict", "reason", "issues", "suggestions", "agent_feedback"]},
+    {"name": "hitl", "node_type": "hitl_v2",
+      "inputs": ["verdict", "reason"],
+      "outputs": ["user_decision", "hitl_feedback", "hitl_modifications", "hitl_metadata", "hitl_rewrite_text", "hitl_response"],
+      "config": {"prompt": "QA has completed. What would you like to do?",
+        "menu_config": {"default_decisions": {"approve": {"key": "1"}, "reject": {"key": "2"}}}}},
+    {"name": "router", "node_type": "router",
+      "inputs": ["verdict", "user_decision"], "outputs": ["next_action"],
+      "config": {"conditions": [
+        {"type": "field_check", "if": {"user_decision": "REJECT"}, "then": "should_exit"},
+        {"type": "field_check", "if": {"user_decision": "APPROVE"}, "then": "should_continue"}
+      ], "default_action": "should_exit"}},
+    {"name": "finalize", "node_type": "finalize",
+      "inputs": ["agent_spec", "code", "metadata", "verdict", "user_decision", "next_action", "goal"],
+      "outputs": ["agent_spec", "code", "metadata", "verdict", "user_decision", "next_action", "goal"],
+      "config": {"description": "Finalize node that returns the full state for diagnosis"}}
+  ],
+  "edges": [
+    {"from": "designer", "to": "coder"},
+    {"from": "coder", "to": "qa"},
+    {"from": "qa", "to": "hitl"},
+    {"from": "hitl", "to": "router"},
+    {"from": "router", "to": "finalize", "condition": "should_continue"},
+    {"from": "router", "to": "finalize", "condition": "should_exit"}
+  ],
+  "agents": {
+    "designer_agent_v2": {"provider": "mock", "model": "test-model", "temperature": 0.2},
+    "coder_agent_v2":    {"provider": "mock", "model": "test-model", "temperature": 0.2},
+    "qa_agent_v2":       {"provider": "mock", "model": "test-model", "temperature": 0.2}
+  }
+}
+
+
+

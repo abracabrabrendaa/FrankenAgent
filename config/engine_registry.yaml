@@ -1,0 +1,55 @@
+# Global Engine Registry Configuration
+version: "1.0"
+default_engine: "langgraph"
+
+# Engine discovery
+discovery:
+  auto_load: true
+  config_dir: "config/engines"
+  file_pattern: "*.yaml"
+
+# Global validation settings
+validation:
+  mode: "strict"  # strict, warn, permissive
+  fail_fast: true
+  custom_validators: []
+
+# ID generation strategies
+id_strategies:
+  default:
+    workflow_id: "{workflow_name}-{uuid4}"
+    thread_id: "{workflow_id}-{timestamp_ms}"
+    run_id: "{thread_id}-{uuid4}"
+    
+  langgraph:
+    graph_id: "{workflow_name}-{uuid4}"
+    thread_id: "{graph_id}-{timestamp_ms}"
+    session_id: "{thread_id}-{uuid4}"
+    
+  autogen:
+    collaboration_id: "{workflow_name}-{uuid4}"
+    thread_id: "{collaboration_id}-{timestamp_ms}"
+    session_id: "{thread_id}-{uuid4}"
+
+# Engine loading order
+load_order:
+  - "langgraph"  # Core engine first
+  - "autogen"    # Secondary engine
+
+# Global execution settings
+execution:
+  default_timeout: 300.0
+  max_concurrent_workflows: 10
+  enable_telemetry: true
+  log_level: "info"
+
+# Plugin system
+plugins:
+  global_plugins: []  # Plugins available to all engines
+  engine_specific:
+    langgraph:
+      - "node_plugin_manager"
+      - "graph_validator"
+    autogen:
+      - "collaboration_manager"
+      - "pattern_validator"

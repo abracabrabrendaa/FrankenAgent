@@ -1,0 +1,188 @@
+{
+  "config_types": {
+    "default": {
+      "provider": "openai",
+      "model": "gpt-3.5-turbo",
+      "temperature": 0.5,
+      "max_tokens": 2048
+    },
+    "private": {
+      "provider": "ollama",
+      "model": "llama3.1",
+      "temperature": 0.2,
+      "max_tokens": 2048
+    },
+    "low_cost": {
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "temperature": 0.1,
+      "max_tokens": 2048
+    },
+    "high_quality": {
+      "provider": "openai",
+      "model": "gpt-4o",
+      "temperature": 0.7,
+      "max_tokens": 4096
+    },
+    "claude": {
+      "provider": "claude",
+      "model": "claude-3-7-sonnet-20250219",
+      "temperature": 0.7,
+      "max_tokens": 4096
+    },
+    "deepseek": {
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "temperature": 0.1,
+      "max_tokens": 2048
+    },
+    "gpt4.1": {
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "temperature": 0.7,
+      "max_tokens": 4096
+    },
+    "gemini_flash": {
+      "provider": "gemini",
+      "model": "gemini-1.5-flash",
+      "temperature": 0.2,
+      "max_tokens": 2048
+    },
+    "gemini_pro": {
+      "provider": "gemini",
+      "model": "gemini-1.5-pro",
+      "temperature": 0.7,
+      "max_tokens": 4096
+    },
+    "mock": {
+      "provider": "mock",
+      "model": "test-model",
+      "temperature": 0.2,
+      "max_tokens": 2048
+    }
+  },
+  "master": {
+    "designer_agent": {
+      "config_type": "claude"
+    },
+    "coder_agent": {
+      "config_type": "gpt4.1"
+    },
+    "qa_agent": {
+      "config_type": "default"
+    },
+    "qa_agent_v2": {
+      "config_type": "default"
+    }
+  },
+  "generated": {
+    "coderagent_v2": {
+      "config_type": "deepseek"
+    },
+    "designeragent_v2": {
+      "config_type": "claude"
+    },
+    "word_counter_v1": {
+      "config_type": "low_cost"
+    },
+    "linkedin_message_generator_v1": {
+      "config_type": "default"
+    },
+    "summaryagent_v1": {
+      "config_type": "default"
+    },
+    "articledigestagent_v1": {
+      "config_type": "default"
+    },
+    "articleclustersummarizer_v1": {
+      "config_type": "default"
+    },
+    "articledigestagent": {
+      "config_type": "default"
+    },
+    "rsssummarizer": {
+      "config_type": "default"
+    },
+    "rssfeedparseragent": {
+      "config_type": "deepseek"
+    },
+    "rssparseragent": {
+      "config_type": "deepseek"
+    },
+    "rssparseragent_v2": {
+      "config_type": "deepseek"
+    },
+    "articleclustersummarizer": {
+      "config_type": "deepseek"
+    },
+    "agentqaenhancer": {
+      "config_type": "default"
+    },
+    "ideagenerator_v1": {
+      "config_type": "default"
+    },
+    "ideagenerator_v2": {
+      "config_type": "deepseek"
+    },
+    "blogoutlinegenerator_v1": {
+      "config_type": "default"
+    },
+    "blogoutlinegenerator_v2": {
+      "config_type": "deepseek"
+    },
+    "blog_post_generator_v1": {
+      "config_type": "default"
+    },
+    "wordcounter": {
+      "config_type": "default"
+    },
+    "simple_bot": {
+      "config_type": "default"
+    },
+    "businessblogwriter_v1": {
+      "config_type": "default"
+    },
+    "memorysummarizer": {
+      "config_type": "default"
+    },
+    "linkedinblogdraftagent": {
+      "config_type": "default"
+    },
+    "linkedinblogdraftagent_v2": {
+      "config_type": "deepseek"
+    },
+    "selector": {
+      "config_type": "default"
+    },
+    "test_pipeline_agent": {
+      "config_type": "default"
+    },
+    "test_workflow_agent": {
+      "config_type": "default"
+    },
+    "workflowinitiator_v1": {
+      "config_type": "default"
+    },
+    "test_pipeline_agent_v1": {
+      "config_type": "default"
+    },
+    "test_workflow_agent_v1": {
+      "config_type": "default"
+    },
+    "test_pipeline_agent_v2": {
+      "config_type": "default"
+    },
+    "test_workflow_agent_v2": {
+      "config_type": "default"
+    },
+    "wordcounter_v1": {
+      "config_type": "default"
+    },
+    "wordcounteragent_v1": {
+      "config_type": "default"
+    },
+    "simplewordcounter_v1": {
+      "config_type": "default"
+    }
+  }
+}

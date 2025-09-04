@@ -1,0 +1,114 @@
+{
+  "name": "rss_debug",
+  "description": "Debug workflow: dummy RSS data → clean → parse → filter → summarize",
+  "version": "1.0",
+  "default_inputs": {
+    "search_clusters": {
+      "clusters": {
+        "ai_tech": ["AI", "machine learning", "automation", "artificial intelligence"]
+      }
+    },
+    "current_cluster_name": "ai_tech"
+  },
+  "config": {
+    "max_iterations": 1
+  },
+
+  "nodes": [
+    {
+      "name": "generate_dummy_rss",
+      "node_type": "task",
+      "task": "dummy_rss_generator",
+      "inputs": [],
+      "outputs": ["rss_entries"],
+      "config": {
+        "operation": "generate_sample",
+        "article_count": 5
+      }
+    },
+    {
+      "name": "clean_rss_entries",
+      "node_type": "task",
+      "task": "rss_cleaner_tool",
+      "inputs": ["rss_entries"],
+      "outputs": ["rss_entries", "cleaned_count", "original_count"],
+      "config": {
+        "operation": "clean_entries"
+      }
+    },
+    {
+      "name": "parse_and_score_rss",
+      "node_type": "task",
+      "task": "rss_parser_tool",
+      "inputs": ["rss_entries", "search_clusters"],
+      "outputs": ["tagged_articles", "total_entries", "tagged_count", "clusters_processed"],
+      "config": {
+        "operation": "process_with_clusters",
+        "relevance_threshold": 3.0,
+        "max_articles_per_cluster": 10
+      }
+    },
+    {
+      "name": "filter_articles_by_cluster",
+      "node_type": "task",
+      "task": "filter_tool",
+      "inputs": ["tagged_articles", "current_cluster_name"],
+      "outputs": ["filtered_article_ids", "excluded_article_ids", "current_cluster_name", "filter_stats"],
+      "config": {
+        "operation": "filter_by_criteria",
+        "input_field": "tagged_articles",
+        "filter_field": "cluster_tags",
+        "filter_value": "current_cluster_name",
+        "filter_operator": "contains",
+        "output_field": "filtered_article_ids",
+        "excluded_field": "excluded_article_ids",
+        "value_source": "field_reference",
+        "extract_field": "article_id"
+      }
+    },
+    {
+      "name": "get_filtered_articles",
+      "node_type": "task",
+      "task": "filter_tool",
+      "inputs": ["tagged_articles", "filtered_article_ids"],
+      "outputs": ["articles", "current_cluster_name", "requested_count", "retrieved_count"],
+      "config": {
+        "operation": "extract_by_ids",
+        "input_field": "tagged_articles",
+        "id_field": "article_id",
+        "id_list": "filtered_article_ids",
+        "output_field": "articles"
+      }
+    },
+    {
+      "name": "summarize_articles",
+      "node_type": "langgraph_port",
+      "agent": {
+        "name": "articleclustersummarizer_v2"
+      },
+      "inputs": ["articles", "current_cluster_name"],
+      "outputs": ["summary_md", "current_cluster_name"],
+      "config": {
+        "provider": "local",
+        "model": "llama3:8b",
+        "temperature": 0.4,
+        "max_tokens": 4096
+      }
+    }
+  ],
+  "edges": [
+    { "from": "generate_dummy_rss", "to": "clean_rss_entries" },
+    { "from": "clean_rss_entries", "to": "parse_and_score_rss" },
+    { "from": "parse_and_score_rss", "to": "filter_articles_by_cluster" },
+    { "from": "filter_articles_by_cluster", "to": "get_filtered_articles" },
+    { "from": "get_filtered_articles", "to": "summarize_articles" }
+  ],
+  "agents": {
+    "articleclustersummarizer_v2": {
+      "provider": "local",
+      "model": "llama3:8b",
+      "temperature": 0.4,
+      "max_tokens": 4096
+    }
+  }
+}

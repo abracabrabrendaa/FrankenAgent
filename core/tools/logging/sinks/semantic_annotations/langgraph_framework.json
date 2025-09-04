@@ -1,0 +1,21 @@
+{
+  "start_events": ["workflow_start"],
+  "end_events": ["workflow_end"],
+  "session_id_fields": ["workflow_id", "run_id"],
+  "sum_fields": ["tokens_prompt", "tokens_completion", "cost_estimate", "llm_calls"],
+  "max_fields": ["node_count"],
+  "set_fields": ["agents", "node_names"],
+  "aliases": {
+    "agents": ["agent_name", "agent"],
+    "models": ["model", "model_name"]
+  },
+  "expose": { "nodes": "node_names" },
+  "node": {
+    "events": ["node_start", "node_end"],
+    "name_fields": ["node_name", "node_id"]
+  },
+  "summary_fields": {
+    "total_nodes": "node_names",
+    "successful_nodes": "node_names"
+  }
+}

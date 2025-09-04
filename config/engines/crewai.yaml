@@ -1,0 +1,54 @@
+name: "CrewAI"
+description: "Simple multi-agent collaboration engine (thin integration)"
+version: "1.0"
+
+field_rules:
+  required_fields:
+    - field: "agents"
+      type: "dict"
+      min_keys: 1
+      description: "Declarative CrewAI agents with optional tasks"
+
+  forbidden_fields:
+    - field: "nodes"
+      reason: "CrewAI integration does not use nodes/edges"
+    - field: "edges"
+      reason: "CrewAI integration does not use nodes/edges"
+    - field: "pattern"
+      reason: "CrewAI integration does not use patterns"
+
+  optional_fields:
+    - field: "tools"
+      type: "dict"
+      description: "Tool registry for agent tool injection"
+    - field: "max_iterations"
+      type: "integer"
+      default: 3
+    - field: "description"
+      type: "string"
+    - field: "version"
+      type: "integer"
+      default: 1
+    - field: "finalize"
+      type: "dict"
+      description: "Workflow-level finalize configuration"
+
+validation:
+  - rule: "agent_minimal_fields"
+    description: "Agents should have role/goal/backstory as simple strings"
+    severity: "warning"
+
+execution:
+  runner_class: "CrewAIRunner"
+  supports_streaming: false
+  supports_hitl: false
+  supports_resume: false
+  checkpoint_strategy: "none"
+  plugin_naming: "plugins"
+
+port:
+  type: "crewai"
+  class_name: "CrewAIPort"
+  config: {}
+
+

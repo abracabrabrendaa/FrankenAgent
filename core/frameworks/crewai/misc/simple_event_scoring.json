@@ -1,0 +1,23 @@
+{
+  "scoring_criteria": {
+    "event_type_preference": {
+      "networking_events": 3,
+      "workshops": 2,
+      "conferences": 1,
+      "webinars": 0
+    },
+    "location_bonus": {
+      "gta_location": 1
+    },
+    "cost_bonus": {
+      "free_event": 1
+    }
+  },
+  "filtering_rules": {
+    "date_filter": "July 2025 onwards only",
+    "minimum_score": 2,
+    "preferred_event_types": ["networking", "meetup", "coffee chat", "founder events"],
+    "avoid_event_types": ["conference", "summit", "webinar", "virtual only"]
+  },
+  "output_format": "title, date, venue, event_type, score, url"
+} 

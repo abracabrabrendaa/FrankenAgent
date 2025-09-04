@@ -1,0 +1,20 @@
+
+{
+  "evaluation_criteria": {
+    "date_filter": "July 19th, 2025 and later only",
+    "target_audience": "High-value events for consultants",
+    "deduplication": "Remove similar events based on title, date, and venue",
+    "quality_threshold": "Events must have complete information (title, date, venue, description)",
+    "geographic_focus": "GTA-based events preferred",
+    "event_types": "Conferences, meetups, workshops, networking events"
+  },
+  "scoring_weights": {
+    "ai_tech_focus": 3,
+    "consultant_relevant": 3,
+    "free_event": 2,
+    "high_attendance": 2,
+    "strategic_location": 2,
+    "complete_info": 1
+  },
+  "output_format": "title, date, time, venue, price, registration_link, description, source"
+} 

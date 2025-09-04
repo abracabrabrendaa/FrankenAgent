@@ -1,0 +1,23 @@
+rules:
+  # REFINE decision from qa_gate - route to bump_iteration
+  - when:
+      node: "qa_gate"
+      expr_all:
+        - "state.user_decision == 'REFINE'"
+    goto: ["bump_iteration"]
+
+  # APPROVE decision from qa_gate - route to seal_hitl  
+  - when:
+      node: "qa_gate"
+      expr_all:
+        - "state.user_decision == 'APPROVE'"
+    goto: ["seal_hitl"]
+
+  # EXIT decision from qa_gate - stop the workflow
+  - when:
+      node: "qa_gate"
+      expr_all:
+        - "state.user_decision == 'EXIT'"
+    stop: { reason: user_exit }
+
+

@@ -1,0 +1,33 @@
+{
+  "name": "living_plan_autogen_demo",
+  "version": 1,
+  "engine": "autogen",
+  "description": "Demo AutoGen workflow using the new living plan nested structure",
+  "hitl_default": false,
+  "autogen": {
+    "pattern": "round_robin",
+    "participants": [
+      {
+        "role": "designer_agent_v2",
+        "params": {
+          "name": "Designer",
+          "backstory": "You are an expert software designer with 10+ years experience"
+        }
+      },
+      {
+        "role": "coder_agent_v2", 
+        "params": {
+          "name": "Coder",
+          "backstory": "You are an expert Python developer who writes clean, maintainable code"
+        }
+      }
+    ],
+    "max_turns": 5
+  },
+  "display": {
+    "show_progress": true,
+    "show_agent_outputs": true,
+    "show_timing": true,
+    "output_format": "text"
+  }
+}

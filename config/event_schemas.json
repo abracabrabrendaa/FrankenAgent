@@ -1,0 +1,270 @@
+{
+  "agent_run": {
+    "required": ["agent_name", "success"],
+    "optional": ["task", "output_preview", "duration_ms", "error", "tokens_prompt", "tokens_completion", "cost_estimate", "model", "kind", "workflow_id", "session_id"]
+  },
+  "llm_response": {
+    "required": ["agent_name", "model", "status"],
+    "optional": ["framework", "ts", "prompt", "output", "tokens_prompt", "tokens_completion", "cost_estimate", "error", "kind", "provider", "latency_ms", "estimated", "estimated_live_tokens", "final_provider_tokens", "workflow_id", "session_id"]
+  },
+  "llm_switchboard": {
+    "required": ["agent_name", "operation"],
+    "optional": ["context", "status", "model", "tokens_prompt", "tokens_completion", "cost_estimate", "error", "kind"]
+  },
+  "workflow_start": {
+    "required": ["workflow_name"],
+    "optional": ["workflow_id", "thread_id", "run_id", "execution_id", "attempt", "framework", "ts", "inputs", "goal", "node_count", "description", "version", "kind"]
+  },
+  "workflow_end": {
+    "required": ["workflow_name", "success"],
+    "optional": ["workflow_id", "thread_id", "run_id", "execution_id", "attempt", "framework", "ts", "final_state", "duration_ms", "error", "kind"]
+  },
+  "workflow_pending": {
+    "required": ["workflow_name"],
+    "optional": ["workflow_id", "thread_id", "run_id", "execution_id", "attempt", "framework", "ts", "final_state", "duration_ms", "kind"]
+  },
+  "error": {
+    "required": ["error_type", "error_message"],
+    "optional": ["framework", "ts", "operation", "context", "kind"]
+  },
+  "error_captured": {
+    "required": ["error_type", "error_message", "function_name"],
+    "optional": ["agent_name", "node_name", "operation", "context", "framework", "ts", "kind", "workflow_name"]
+  },
+  "lg_interrupt": {
+    "required": ["lg_run_id", "node_name"],
+    "optional": ["menu_options", "menu_descriptions", "raw", "type", "kind", "framework", "ts", "context"]
+  },
+  "allocation": {
+    "required": ["model", "tokens_prompt_est", "max_context"],
+    "optional": ["context_ratio", "will_truncate", "kind"]
+  },
+  "hitl_request": {
+    "required": ["request_id", "stage", "confidence_score", "content_summary"],
+    "optional": ["context", "kind"]
+  },
+  "hitl_response": {
+    "required": ["request_id", "decision"],
+    "optional": ["feedback", "response_time_ms", "kind"]
+  },
+  "hitl_prompt": {
+    "required": ["agent_name", "content_preview"],
+    "optional": ["stage", "request_id", "confidence_score", "content_summary", "context", "kind"]
+  },
+  "hitl_decision": {
+    "required": ["agent_name", "feedback_preview"],
+    "optional": ["decision", "request_id", "feedback", "response_time_ms", "kind"]
+  },
+  "hitl_metrics": {
+    "required": ["agent_name"],
+    "optional": ["metrics_data", "kind"]
+  },
+  "hitl_interrupt": {
+    "required": ["thread_id", "workflow", "request"],
+    "optional": ["kind"]
+  },
+  "hitl_resume": {
+    "required": ["thread_id", "workflow", "resume_config"],
+    "optional": ["kind"]
+  },
+  "hitl_error": {
+    "required": ["error_kind", "message"],
+    "optional": ["context", "kind"]
+  },
+  "hitl_warning": {
+    "required": ["warning_kind", "message"],
+    "optional": ["context", "kind"]
+  },
+  "hitl_audit": {
+    "required": ["audit_event", "thread_id"],
+    "optional": ["token", "interrupt_keys", "expected", "ok", "pending_keys", "context", "kind", "node", "execution_type"]
+  },
+  "hitl_menu_display": {
+    "required": ["prompt", "options"],
+    "optional": ["descriptions", "context", "kind"]
+  },
+  "hitl_menu_invalid_selection": {
+    "required": ["selection", "valid_range"],
+    "optional": ["kind"]
+  },
+  "hitl_menu_refinement_requested": {
+    "required": [],
+    "optional": ["kind"]
+  },
+  "hitl_menu_modifications_parsed": {
+    "required": ["modifications"],
+    "optional": ["kind"]
+  },
+  "hitl_menu_modifications_invalid": {
+    "required": ["input"],
+    "optional": ["kind"]
+  },
+  "hitl_menu_decision": {
+    "required": ["decision"],
+    "optional": ["feedback", "modifications", "kind"]
+  },
+  "workflow_summary": {
+    "required": ["workflow_name", "total_events"],
+    "optional": ["workflow_id", "session_id", "thread_id", "run_id", "execution_id", "attempt", "stream_id", "duration_ms", "success", "summary", "kind", "agents", "llm_calls", "cost_estimate", "origin", "errors", "meta", "tokens", "framework", "nodes", "turns"]
+  },
+  "refinement_cycle": {
+    "required": ["iteration", "max_iterations", "stage", "qa_verdict", "qa_reason", "refinement_target"],
+    "optional": ["kind"]
+  },
+  "workflow_completion": {
+    "required": ["goal", "final_iteration", "max_iterations", "final_qa_verdict"],
+    "optional": ["total_agents_generated", "workflow_duration_ms", "success", "kind"]
+  },
+  "agent_refinement": {
+    "required": ["agent_name", "iteration", "refinement_type", "qa_feedback"],
+    "optional": ["original_output_length", "refined_output_length", "improvement_ratio", "kind"]
+  },
+  "qa_analysis": {
+    "required": ["qa_verdict", "confidence"],
+    "optional": ["issues", "suggestions", "agent_spec_length", "code_length", "issue_count", "suggestion_count", "kind"]
+  },
+  "trace_tap": {
+    "required": ["seq", "t", "kind"],
+    "optional": ["node", "reason", "edge", "state", "id", "run_id", "ok", "summary", "payload", "decision", "thread_id", "pending_nodes", "snapshot_meta", "workflow_id", "session_id", "framework", "ts", "kind"]
+  },
+  "node_start": {
+    "required": ["node_name"],
+    "optional": ["agent_name", "inputs", "kind", "workflow_id", "thread_id", "run_id", "execution_id", "attempt", "stream_id", "origin"]
+  },
+  "node_end": {
+    "required": ["node_name", "success"],
+    "optional": ["agent_name", "duration_ms", "error", "result", "kind", "workflow_id", "thread_id", "run_id", "execution_id", "attempt", "stream_id", "origin"]
+  },
+  "state_mutation": {
+    "required": ["lg_run_id", "op", "key", "state_version"],
+    "optional": ["old_hash", "new_hash", "old_type", "new_type", "node_name", "workflow_id", "thread_id", "run_id", "execution_id", "kind"]
+  },
+  "state_diff": {
+    "required": ["lg_run_id", "keys_changed", "node_name"],
+    "optional": ["state_version_before", "state_version_after", "workflow_id", "thread_id", "run_id", "execution_id", "kind"]
+  },
+  "state_validation": {
+    "required": ["lg_run_id", "validation_passed", "node_name"],
+    "optional": ["validation_reasons", "state_version", "workflow_id", "thread_id", "run_id", "execution_id", "kind"]
+  },
+  "checkpoint_put": {
+    "required": ["lg_run_id", "op", "key"],
+    "optional": ["state_version", "workflow_id", "thread_id", "run_id", "execution_id", "kind"]
+  },
+  "checkpoint_get": {
+    "required": ["lg_run_id", "op", "key"],
+    "optional": ["state_version", "checkpoint_hit", "workflow_id", "thread_id", "run_id", "execution_id", "kind"]
+  },
+  "checkpoint_aget_tuple": {
+    "required": ["lg_run_id", "op", "key"],
+    "optional": ["state_version", "checkpoint_hit", "workflow_id", "thread_id", "run_id", "execution_id", "kind"]
+  },
+  "tool_execution": {
+    "required": ["node_name", "tool_name", "success"],
+    "optional": ["tool_path", "operation", "input_count", "output_count", "execution_time_ms", "kind", "workflow_id", "thread_id", "run_id", "execution_id", "attempt", "stream_id", "origin"]
+  },
+  "tool_start": {
+    "required": ["tool_name"],
+    "optional": ["node_name", "operation", "inputs", "kind", "workflow_id", "thread_id", "run_id", "execution_id", "attempt", "stream_id", "origin"]
+  },
+  "tool_end": {
+    "required": ["tool_name", "success"],
+    "optional": ["node_name", "operation", "outputs", "result", "error", "execution_time_ms", "duration_ms", "kind", "workflow_id", "thread_id", "run_id", "execution_id", "attempt", "stream_id", "origin"]
+  },
+  "decision": {
+    "required": ["node_name", "next"],
+    "optional": ["reason", "kind", "workflow_id", "thread_id", "run_id", "execution_id", "attempt", "stream_id", "origin"]
+  },
+  "agent_output": {
+    "required": ["node_name", "agent_name", "output"],
+    "optional": ["config", "kind", "workflow_id", "thread_id", "run_id", "execution_id", "attempt", "stream_id"]
+  },
+  "collaboration_start": {
+    "required": ["session_id"],
+    "optional": ["framework", "ts", "pattern_type", "chat_task", "agents", "max_turns", "session_name", "kind"]
+  },
+  "agent_selected": {
+    "required": ["agent_name", "turn_number"],
+    "optional": ["framework", "ts", "turn", "session_id", "pattern_type", "kind"]
+  },
+  "agent_start": {
+    "required": ["agent_name"],
+    "optional": ["framework", "ts", "turn", "session_id", "turn_number", "kind"]
+  },
+  "agent_result": {
+    "required": ["agent_name", "result_preview"],
+    "optional": ["framework", "ts", "turn", "session_id", "turn_number", "kind"]
+  },
+  "agent_completion": {
+    "required": ["agent_name", "turn_number"],
+    "optional": ["framework", "ts", "turn", "session_id", "kind"]
+  },
+  "collaboration_completion": {
+    "required": ["session_id", "final_turn"],
+    "optional": ["framework", "ts", "pattern_type", "total_agents", "session_name", "kind"]
+  },
+  "span_start": {
+    "required": ["span_name", "component"],
+    "optional": ["parent_span", "attributes", "kind", "agent_name", "node_name"]
+  },
+  "span_end": {
+    "required": ["span_name", "component", "success"],
+    "optional": ["duration_ms", "error", "attributes", "kind", "result", "agent_name", "node_name"]
+  },
+  "node_progress": {
+    "required": ["node_name", "message"],
+    "optional": ["kind"]
+  },
+  "lazy_load": {
+    "required": ["component_name", "component_type", "load_time", "agent_name"],
+    "optional": ["kind"]
+  },
+  "lazy_cleanup": {
+    "required": ["cleaned_components", "agent_name"],
+    "optional": ["kind"]
+  },
+  "collaboration_error": {
+    "required": ["error"],
+    "optional": ["session_id", "turn_number", "kind"]
+  },
+  "collaboration_pause": {
+    "required": ["active_session"],
+    "optional": ["kind"]
+  },
+  "collaboration_resume": {
+    "required": ["session_id"],
+    "optional": ["kind"]
+  },
+  "debug": {
+    "required": ["message"],
+    "optional": ["category", "context", "kind", "value", "path", "output_name", "node_name", "expected_outputs", "available_in_result", "field_mapping", "tool_field", "config", "error", "origin", "workflow", "rules", "attempt", "meta_keys", "component_name", "component_type", "load_time", "cleaned_components", "probe_point", "notes", "environment", "logger_state", "sinks", "pid", "audit_dir", "store_type", "details"]
+  },
+  "agent_registration": {
+    "required": ["agent_name", "agent_type", "success"],
+    "optional": ["config_type", "module_path", "class_name", "error_message", "kind"]
+  },
+  "agent_registration_error": {
+    "required": ["agent_name", "agent_type", "error_message"],
+    "optional": ["config_type", "module_path", "class_name", "kind"]
+  },
+  "env_probe": {
+    "required": ["probe_point"],
+    "optional": ["notes", "environment", "logger_state", "sinks", "pid", "kind"]
+  },
+  "diagnostic_probe": {
+    "required": ["thread_id", "workflow"],
+    "optional": ["kind"]
+  },
+  "system_initialization": {
+    "required": ["component"],
+    "optional": ["status", "config", "context", "kind", "message", "audit_dir", "store_type"]
+  },
+  "system_error": {
+    "required": ["error", "component"],
+    "optional": ["error_type", "error_message", "context", "kind", "message", "details"]
+  },
+  "debug_error": {
+    "required": ["error_type", "error_message", "timestamp"],
+    "optional": ["stack_trace", "agent_name", "node_name", "operation", "workflow_name", "context", "system_info", "local_variables", "kind"]
+  }
+} 

@@ -1,0 +1,54 @@
+{
+  "name": "test_simple_hitl",
+  "description": "Minimal test workflow for HITL loop issue",
+  "nodes": [
+    {
+      "name": "start",
+      "node_type": "agent",
+      "agent": "test_agent",
+      "inputs": ["goal"],
+      "outputs": ["result"]
+    },
+    {
+      "name": "hitl",
+      "node_type": "hitl_v2",
+      "config": {
+        "prompt": "Review and decide",
+        "menu_config": {
+          "options": ["APPROVE", "REFINE", "EXIT"]
+        }
+      },
+      "inputs": ["result"],
+      "outputs": ["user_decision"]
+    },
+    {
+      "name": "router",
+      "node_type": "router",
+      "config": {
+        "decision_field": "user_decision",
+        "map": {"APPROVE": "finalize", "EXIT": "finalize"},
+        "default_goto": "finalize"
+      },
+      "inputs": ["user_decision"],
+      "outputs": []
+    },
+    {
+      "name": "finalize",
+      "node_type": "finalize",
+      "inputs": ["result", "user_decision"],
+      "outputs": ["result", "user_decision"]
+    }
+  ],
+  "edges": [
+    {"from": "start", "to": "hitl"},
+    {"from": "hitl", "to": "router"},
+    {"from": "router", "to": "finalize"}
+  ],
+  "agents": {
+    "test_agent": {
+      "provider": "stub",
+      "model": "stub",
+      "temperature": 0.0
+    }
+  }
+}

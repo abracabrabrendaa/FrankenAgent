@@ -1,0 +1,33 @@
+rules:
+  - when:
+      node: "test_node"
+      expr_all:
+        - "article_count > 0"
+    effects:
+      - to: "send_slack_notification"
+        payload:
+          channel_type: "slack"
+          channel: "#daily-news"
+          message: "🗞 {{current_cluster_name}} ({{article_count}} articles)\n\n{{summary_md}}"
+  
+  - when:
+      node: "test_node"
+      expr_all:
+        - "article_count == 0"
+    effects:
+      - to: "send_slack_notification"
+        payload:
+          channel_type: "slack"
+          channel: "#alerts"
+          message: "No articles today for {{current_cluster_name}}."
+  
+  - when:
+      node: "test_node"
+      expr_all:
+        - "article_count >= 5"
+    effects:
+      - to: "send_slack_notification"
+        payload:
+          channel_type: "slack"
+          channel: "#urgent"
+          message: "🚨 High volume: {{article_count}} articles for {{current_cluster_name}}"

@@ -1,0 +1,24 @@
+{
+  "start_events": ["collaboration_start"],
+  "end_events": ["collaboration_completion"],
+  "session_id_fields": ["session_id", "collaboration_id"],
+  "sum_fields": ["tokens_prompt", "tokens_completion", "cost_estimate", "llm_calls"],
+  "max_fields": ["turn_number"],
+  "set_fields": ["agents"],
+  "aliases": {
+    "agents": ["agent_name", "agent"],
+    "models": ["model", "model_name"]
+  },
+  "expose": { "turns": "turn_number" },
+  "streaming": {
+    "final_status": "success",
+    "streaming_status": "streaming"
+  },
+  "summary_fields": {
+    "total_turns": "final_turn",
+    "successful_turns": "final_turn"
+  },
+  "completion_fields": {
+    "final_turn": "final_turn"
+  }
+}

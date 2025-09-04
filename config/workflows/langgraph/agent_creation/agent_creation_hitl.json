@@ -1,0 +1,190 @@
+{
+  "name": "agent_creation_hitl",
+  "description": "MASTER_FLOW with Policy-Driven HITL - QA-Stage Human Review with Looping",
+  "version": 1,
+  "engine": "langgraph",
+  "default_inputs": {
+    "iteration_count": 0,
+    "refinement_history": []
+  },
+  "max_iterations": 5,
+  "goal_preservation": {
+    "enabled": true,
+    "track_history": true,
+    "preserve_original": true
+  },
+  "hitl": {
+    "enabled": true
+  },
+  "streaming": {
+    "enabled": true,
+    "provider": "openai",
+    "model": "gpt-4o-mini",
+    "temperature": 0.7,
+    "max_tokens": 4096,
+    "timeout_per_turn": 60,
+    "backpressure_limit": 1024,
+    "enable_usage_tracking": true
+  },
+  "nodes": [
+    {
+      "name": "designer",
+      "node_type": "langgraph_port",
+      "agent": {
+        "name": "designer_agent_v2"
+      },
+      "config": {
+        "provider": "openai",
+        "model": "gpt-4o-mini",
+        "temperature": 0.7,
+        "max_tokens": 4096,
+        "streaming": true,
+        "field_mapping": {
+          "agent_spec": "designeragent_v2_output",
+          "metadata": "designeragent_v2_metadata"
+        }
+      },
+      "inputs": ["goal", "workflow_context", "user_request", "iteration_count", "refinement_notes", "refinement_history", "menu_options"],
+      "outputs": ["agent_spec", "goal", "iteration_count", "iteration_log"]
+    },
+
+    {
+      "name": "coder",
+      "node_type": "langgraph_port",
+      "agent": {
+        "name": "coder_agent_v2"
+      },
+      "config": {
+        "provider": "openai",
+        "model": "gpt-4o-mini",
+        "temperature": 0.1,
+        "max_tokens": 2048,
+        "streaming": true,
+        "field_mapping": {
+          "code": "coderagent_v2_output",
+          "metadata": "coderagent_v2_metadata"
+        }
+      },
+      "inputs": ["agent_spec", "goal", "user_request", "menu_options"],
+      "outputs": [
+        "code",
+        "metadata",
+        "goal",
+        "iteration_count",
+        "coderagent_v2_metadata",
+        "user_decision",
+        "refinement_notes"
+      ]
+    },
+    {
+      "name": "qa",
+      "node_type": "langgraph_port",
+      "agent": {
+        "name": "qa_agent_v2"
+      },
+      "config": {
+        "provider": "openai",
+        "model": "gpt-4o-mini",
+        "temperature": 0.7,
+        "max_tokens": 4096,
+        "streaming": true,
+        "field_mapping": {
+          "verdict": "qaagent_v2_metadata.qa_verdict",
+          "reason": "qaagent_v2_metadata.qa_reason",
+          "issues": "qaagent_v2_metadata.qa_issues", 
+          "suggestions": "qaagent_v2_metadata.qa_suggestions",
+          "agent_feedback": "qaagent_v2_metadata",
+          "qa_metadata": "qaagent_v2_metadata"
+        }
+      },
+      "inputs": ["agent_spec", "code", "goal", "workflow_context", "user_request", "menu_options"],
+      "outputs": ["verdict", "reason", "issues", "suggestions", "agent_feedback", "qa_metadata", "qa_agent_v2_output", "qa_agent_v2_metadata", "qa_agent_v2_artifacts"]
+    },
+    {
+      "name": "qa_gate",
+      "node_type": "hitl_gate",
+      "hitl": {
+        "enabled": true,
+        "prompt": "QA: proceed or exit?",
+        "menu_options": ["APPROVE", "REFINE", "EXIT"],
+        "fields": ["refinement_notes"]
+      },
+      "inputs": ["verdict", "reason", "issues", "suggestions", "qa_agent_v2_metadata", "iteration_count", "menu_options"],
+      "outputs": ["user_decision", "refinement_notes", "refinement_history", "menu_options", "qa_gate__user_decision", "qa_gate__refinement_notes", "qa_gate__completed"]
+    },
+    {
+      "name": "bump_iteration",
+      "node_type": "task",
+      "task": "bump_iteration_tool",
+      "config": {
+        "operation": "bump"
+      },
+      "inputs": ["iteration_count", "refinement_notes", "refinement_history", "menu_options"],
+      "outputs": ["iteration_count", "refinement_notes", "refinement_history", "menu_options"]
+    },
+    {
+      "name": "seal_hitl",
+      "node_type": "task",
+      "task": "seal_hitl_tool",
+      "config": {
+        "fields": ["user_decision", "hitl_response", "hitl_seen_tokens", "hitl_journal"]
+      },
+      "inputs": ["user_decision", "hitl_response", "hitl_seen_tokens", "hitl_journal", "menu_options"],
+      "outputs": ["user_decision", "hitl_response", "hitl_seen_tokens", "hitl_journal", "menu_options"]
+    },
+    {
+      "name": "create_agent_file",
+      "node_type": "task",
+      "task": "agent_registration_tool",
+      "config": {
+        "operation": "register_agent"
+      },
+      "inputs": ["code", "metadata", "verdict", "menu_options"],
+      "outputs": ["file_path", "registration_status", "agent_name", "version"]
+    },
+    {
+      "name": "finalize",
+      "node_type": "finalize",
+      "inputs": ["agent_spec", "code", "metadata", "verdict", "file_path", "registration_status", "agent_name", "version", "iteration_count", "menu_options"],
+      "outputs": ["agent_spec", "code", "metadata", "verdict", "file_path", "registration_status", "agent_name", "version", "iteration_count", "menu_options"],
+      "config": {
+        "description": "Finalize node that returns the full state for diagnosis"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "designer",
+      "to": "coder"
+    },
+    { "from": "coder", "to": "qa" },
+    {
+      "from": "qa",
+      "to": "qa_gate"
+    },
+    {"from": "bump_iteration", "to": "designer"},
+    {"from": "seal_hitl", "to": "create_agent_file"},
+    {"from": "create_agent_file", "to": "finalize"}
+
+  ],
+  "agents": {
+    "designer_agent_v2": {
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "temperature": 0.7,
+      "streaming": true
+    },
+    "coder_agent_v2": {
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "temperature": 0.1,
+      "streaming": true
+    },
+    "qa_agent_v2": {
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "temperature": 0.7,
+      "streaming": true
+    }
+  }
+}
